@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astra Chatbot</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+<style>
+:root {
+  --bg1:#cce6ff; --bg2:#004080;
+  --sidebar:#cce6ff; --sidebar-border:#99ccff;
+  --btn:#3399ff; --btn-hover:#267fd9;
+  --chat-bg:#f0f8ff;
+  --user-msg:#99ccff; --bot-msg:#d9ecff;
+  --text:#003366;
+}
+body.dark {
+  --bg1:#1e1e1e; --bg2:#000;
+  --sidebar:#2a2a2a; --sidebar-border:#444;
+  --btn:#4444aa; --btn-hover:#333388;
+  --chat-bg:#111;
+  --user-msg:#333388; --bot-msg:#222;
+  --text:#eee;
+}
+body {margin:0;font-family:"Segoe UI",sans-serif;height:100vh;display:flex;
+  background:linear-gradient(to bottom right,var(--bg1),var(--bg2));color:var(--text);}
+.sidebar {width:240px;background:var(--sidebar);display:flex;flex-direction:column;
+  justify-content:space-between;padding:20px;border-right:2px solid var(--sidebar-border);}
+.sidebar button{display:block;width:100%;margin:6px 0;padding:10px;border:none;border-radius:10px;
+  cursor:pointer;background:var(--btn);color:white;font-size:15px;transition:0.3s;}
+.sidebar button:hover{background:var(--btn-hover);}
+.header{text-align:center;font-size:24px;font-weight:bold;padding:15px;background:var(--btn);color:white;}
+.chat-box{
+  flex:1;
+  padding:20px;
+  background:var(--chat-bg);
+  overflow-y:auto; 
+  max-height:calc(100vh - 150px);
+}
+.message{margin:10px 0;padding:12px 16px;border-radius:12px;max-width:60%;line-height:1.4;
+  box-shadow:0 2px 4px rgba(0,0,0,0.1);white-space:pre-line;}
+.user{background:var(--user-msg);align-self:flex-end;margin-left:auto;}
+.bot{background:var(--bot-msg);align-self:flex-start;margin-right:auto;position:relative;}
+.avatar{position:absolute;top:-28px;left:-40px;width:30px;height:30px;border-radius:50%;
+  background:#3399ff;color:#fff;display:flex;align-items:center;justify-content:center;}
+.input-box{display:flex;align-items:center;padding:10px;background:var(--sidebar);
+  border-top:2px solid var(--sidebar-border);gap:6px;position:relative;}
+.input-box input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--sidebar-border);font-size:16px;}
+.input-box select,.input-box button{height:44px;border-radius:10px;font-size:16px;border:1px solid var(--sidebar-border);}
+.input-box button{background:var(--btn);color:white;border:none;padding:0 16px;cursor:pointer;}
+.input-box button:hover{background:var(--btn-hover);}
+#emoji-popup{position:absolute;bottom:50px;right:70px;display:none;}
+.team-box{
+  position:absolute;top:10px;right:10px;background:var(--sidebar);
+  border:2px solid var(--sidebar-border);border-radius:12px;padding:10px 15px;
+  font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+.team-box h4{margin:5px 0;font-size:15px;color:var(--text);}
+.team-member{display:flex;align-items:center;margin:5px 0;}
+.team-member img{width:28px;height:28px;border-radius:50%;margin-right:6px;border:1px solid var(--sidebar-border);}
+.quiz-options{display:flex;flex-direction:column;margin-top:10px;}
+.quiz-options button{margin:4px 0;padding:8px;border-radius:8px;background:var(--btn);color:#fff;border:none;cursor:pointer;}
+.quiz-options button:hover{background:var(--btn-hover);}
+.main {display:flex;flex-direction:column;flex:1;height:100vh;}
+iframe{margin-top:5px;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div>
+    <button onclick="startMic()">🎙 Start Mic</button>
+    <button onclick="stopMic()">🛑 Stop Mic</button>
+    <button onclick="stopVoice()">🔇 Stop Voice</button>
+    <button onclick="askWeather()">🌦 Weather</button>
+    <button onclick="tellJoke()">😂 Joke</button>
+    <button onclick="startQuiz()">❓ Quiz</button>
+    <button onclick="toggleTheme()">🌙 Dark/☀ Light</button>
+    <button onclick="fetchYouTubePrompt()">📺 YouTube</button>
+    <button onclick="searchImages()">🖼 Image Search</button>
+    <button onclick="recognizeImage()">🔍 Image Recognize</button>
+    <button onclick="showLocation()">📍 Location</button>
+    <button onclick="searchPlace()">📍 Search Place</button>
+    <button onclick="openCamera()">📸 Open Camera</button>
+    <button onclick="showGallery()">🖼 View Captured Photos</button>
+    <button onclick="clearChat()">🧹 Clear</button>
+
+  </div>
+</div>
+<div class="main">
+  <div class="header">✨ ASTRA ✨</div>
+  <div class="team-box">
+    <h4>👨‍💻 Team Members</h4>
+   <div class="team-member" onclick="showProfile('Gayathri')"><img src="gayathri.jpg" alt="Gayathri"> <span>Gayathri</span></div>
+<div class="team-member" onclick="showProfile('Hema')"><img src="hema.jpg" alt="Hema"> <span>Hema</span></div>
+<div class="team-member" onclick="showProfile('Suneetha')"><img src="suneetha.jpg" alt="Suneetha"> <span>Suneetha</span></div>
+<div class="team-member" onclick="showProfile('Srinija')"><img src="srinija.jpg" alt="Srinija"> <span>Srinija</span></div>
+<div class="team-member" onclick="showProfile('RajaShekhar')"><img src="rajashekhar.jpg" alt="RajaShekhar"> <span>RajaShekhar</span></div>
+   </div>
+  <div class="chat-box" id="chat-box"></div>
+  <div class="input-box">
+    <input type="text" id="user-input" placeholder="Type a message..."/>
+    <div id="emoji-toggle">😀</div>
+    <div id="emoji-popup"><emoji-picker id="emoji-picker"></emoji-picker></div>
+    <select id="language">
+      <option value="en">English</option>
+      <option value="te">Telugu</option>
+      <option value="hi">Hindi</option>
+      <option value="fr">French</option>
+      <option value="es">Spanish</option>
+    </select>
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+<audio id="bg-music" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-sunny.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const API_KEY="AIzaSyDQtl11iOMgRmhfuDhqQ4SYBBWVgP9pAj8";
+const YT_KEY="AIzaSyC7Nv-CX1x6anniclniTx597rSlBoJfdbk";
+const WEATHER_KEY="add7d50c2fc9fe8dbcadcb3268afe218";
+
+const chatBox=document.getElementById("chat-box");
+const userInput=document.getElementById("user-input");
+const languageSelect=document.getElementById("language");
+const emojiPicker=document.getElementById("emoji-picker");
+const emojiPopup=document.getElementById("emoji-popup");
+const emojiToggle=document.getElementById("emoji-toggle");
+let recognition=null;
+let conversationMemory=[];
+let quizIndex=0, quizScore=0;
+const quizQuestions=[
+  {q:"What is the capital of India?",options:["Delhi","Mumbai","Chennai","Kolkata"],a:"Delhi"},
+  {q:"Largest planet?",options:["Earth","Mars","Saturn","Jupiter"],a:"Jupiter"}
+];
+
+emojiToggle.onclick=()=>emojiPopup.style.display=emojiPopup.style.display==="block"?"none":"block";
+emojiPicker.addEventListener("emoji-click",e=>{userInput.value+=e.detail.unicode;emojiPopup.style.display="none";});
+function addMessage(text,sender,extraEl=null){
+  const msg=document.createElement("div"); 
+  msg.classList.add("message",sender);
+  if(sender==="bot"){ let av=document.createElement("div"); av.classList.add("avatar"); av.textContent="🤖"; msg.appendChild(av);}
+  let span=document.createElement("div"); span.textContent=text; msg.appendChild(span);
+  if(extraEl) msg.appendChild(extraEl);
+  chatBox.appendChild(msg); 
+  chatBox.scrollTop = chatBox.scrollHeight;
+  if(sender==="bot") speak(text);
+}
+function speak(text){ const s=new SpeechSynthesisUtterance(text); s.lang=languageSelect.value; window.speechSynthesis.speak(s);}
+function stopVoice(){window.speechSynthesis.cancel(); addMessage("🔇 Voice stopped","bot");}
+
+function startMic(){
+  if(!("webkitSpeechRecognition" in window)){alert("Not supported"); return;}
+  recognition=new webkitSpeechRecognition(); recognition.lang=languageSelect.value;
+  recognition.onresult=e=>{ userInput.value=e.results[0][0].transcript; sendMessage(); };
+  recognition.start(); addMessage("🎙 Mic listening...","bot");
+}
+function stopMic(){ if(recognition){ recognition.stop(); recognition=null; addMessage("🛑 Mic stopped","bot");} else addMessage("⚠ Mic not active","bot"); }
+async function sendMessage(){
+  const text=userInput.value.trim(); if(!text) return;
+  addMessage(text,"user"); conversationMemory.push({role:"user",text}); userInput.value="";
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,
+      {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({contents:[{role:"user",parts:[{text}]}]})});
+    const data=await res.json();
+    let reply=data?.candidates?.[0]?.content?.parts?.[0]?.text || "🤔 I don’t know.";
+    addMessage(reply,"bot"); conversationMemory.push({role:"bot",text:reply});
+  }catch(e){ console.error(e); addMessage("⚠ API error","bot"); }
+}
+async function askWeather(){ 
+  let city=prompt("Enter city:"); if(!city) return;
+  try{
+    const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${WEATHER_KEY}&units=metric`);
+    const d=await r.json(); if(d.cod!==200){addMessage("⚠ City not found","bot"); return;}
+    addMessage(`🌦 ${city}: ${d.main.temp}°C, ${d.weather[0].description}`,"bot");
+  }catch(e){ console.error(e); addMessage("⚠ Weather fetch failed","bot");}
+}
+async function tellJoke(){ 
+  try{ let r=await fetch("https://official-joke-api.appspot.com/random_joke"); let j=await r.json();
+    addMessage(`😂 ${j.setup}\n👉 ${j.punchline}`,"bot");
+  }catch(e){ console.error(e); addMessage("⚠ Joke failed","bot"); }
+}
+function startQuiz(){ quizIndex=0; quizScore=0; askQuestion(); }
+function askQuestion(){
+  if(quizIndex>=quizQuestions.length){ addMessage(`🏁 Quiz over! Score: ${quizScore}/${quizQuestions.length}`,"bot"); return;}
+  let q=quizQuestions[quizIndex]; let optionBox=document.createElement("div"); optionBox.classList.add("quiz-options");
+  q.options.forEach(opt=>{ let btn=document.createElement("button"); btn.textContent=opt; btn.onclick=()=>checkAnswer(opt); optionBox.appendChild(btn); });
+  addMessage(`Q${quizIndex+1}: ${q.q}`,"bot",optionBox);
+}
+function checkAnswer(ans){ let correct=quizQuestions[quizIndex].a; if(ans===correct){ quizScore++; addMessage("✅ Correct!","bot"); } else addMessage(`❌ Wrong! Correct: ${correct}`,"bot"); quizIndex++; setTimeout(askQuestion,600); }
+
+function toggleTheme(){ document.body.classList.toggle("dark"); }
+
+async function fetchYouTubePrompt(){
+  let query=prompt("Enter keyword to search YouTube:"); if(!query) return;
+  addMessage(`📺 Searching YouTube for "${query}"...`,"bot");
+  try{
+    const res=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=3&q=${encodeURIComponent(query)}&key=${YT_KEY}`);
+    const data=await res.json(); if(!data.items || data.items.length===0){ addMessage("⚠ No videos found.","bot"); return;}
+    addMessage(`📺 Top videos for "${query}":`,"bot");
+    data.items.forEach(item=>{
+      const vidId=item.id.videoId; const title=item.snippet.title; const videoUrl="https://www.youtube.com/watch?v="+vidId;
+      const iframe=document.createElement("iframe"); iframe.width="300"; iframe.height="180"; iframe.src="https://www.youtube.com/embed/"+vidId;
+      iframe.frameBorder="0"; iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"; iframe.allowFullscreen=true;
+      iframe.onerror=()=>{ const link=document.createElement("a"); link.href=videoUrl; link.target="_blank"; link.textContent="▶ "+title+" (Go to YouTube)"; addMessage("", "bot", link);}
+      addMessage(title,"bot",iframe);
+    });
+  }catch(e){ console.error(e); addMessage("⚠ YouTube fetch failed","bot"); }
+}
+
+function showProfile(name) {
+    const profiles = {
+    "Gayathri": {
+      desc: "Gayathri is a B.Tech 3rd Year CSE (Windows Section) student.",
+      img: "gayathri.jpg"
+    },
+    "Hema": {
+      desc: "Hema is a B.Tech 3rd Year CSE (Windows Section) student.",
+      img: "hema.jpg"
+    },
+    "Suneetha": {
+      desc: "Suneetha is a B.Tech 3rd Year CSE (Windows Section) student.",
+      img: "suneetha.jpg"
+    },
+    "Srinija": {
+      desc: "Srinija is a B.Tech 3rd Year CSE (Windows Section) student.",
+      img: "srinija.jpg"
+    },
+    "RajaShekhar": {
+      desc: "RajaShekhar is a B.Tech 3rd Year CSE (Windows Section) student.",
+      img: "rajashekhar.jpg"
+    }
+  };
+  const profile = profiles[name];
+  if (!profile) {
+    addMessage("⚠ Profile not found.", "bot");
+    return;
+  }
+  const container = document.createElement("div");
+  container.style.display = "flex";
+  container.style.alignItems = "center";
+  container.style.gap = "10px";
+  const img = document.createElement("img");
+  img.src = profile.img;
+  img.alt = name;
+  img.style.width = "60px";
+  img.style.height = "60px";
+  img.style.borderRadius = "50%";
+  img.style.border = "2px solid var(--sidebar-border)";
+  const textDiv = document.createElement("div");
+  textDiv.textContent = profile.desc;
+  textDiv.style.fontSize = "14px";
+  textDiv.style.color = "var(--text)";
+  container.appendChild(img);
+  container.appendChild(textDiv);
+  addMessage("", "bot", container);
+}
+
+const UNSPLASH_KEY = "B60kMHOq67BkXqPhj6uKok4IffOlUf7ztssdzvfrD0Y";
+
+async function searchImages() {
+  const query = prompt("Enter a keyword to search images:");
+  if (!query) return;
+  addMessage(`🔎 Searching images for "${query}"...`, "bot");
+  try {
+    const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=3&client_id=${UNSPLASH_KEY}`);
+    const data = await res.json();
+  if (!data.results || data.results.length === 0) {
+      addMessage("⚠ No images found.", "bot");
+      return;
+    }
+   data.results.forEach(img => {
+      const image = document.createElement("img");
+      image.src = img.urls.small;
+      image.alt = img.alt_description || "Image";
+      image.style.maxWidth = "300px";
+      image.style.marginTop = "10px";
+      image.style.borderRadius = "10px";
+      addMessage(img.alt_description || "Image Result", "bot", image);
+    });
+  } catch (err) {
+    console.error(err);
+    addMessage("⚠ Failed to fetch images.", "bot");
+  }
+}
+async function recognizeImage() {
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    addMessage("📤 Uploading image for recognition...", "bot");
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("apikey", "K86194270488957"); // Replace this
+    try {
+      const res = await fetch("https://api.ocr.space/parse/image", {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+      const text = data?.ParsedResults?.[0]?.ParsedText;
+      if (text) {
+        addMessage("🧠 Recognized Text:\n" + text, "bot");
+      } else {
+        addMessage("⚠ No text found in image.", "bot");
+      }
+    } catch (e) {
+      console.error(e);
+      addMessage("⚠ Image recognition failed.", "bot");
+    }
+  };
+  fileInput.click();
+}
+function showLocation() {
+  if (!navigator.geolocation) {
+    addMessage("⚠ Geolocation is not supported by this browser.", "bot");
+    return;
+  }
+  addMessage("📡 Getting your current location...", "bot");
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude.toFixed(5);
+      const lon = position.coords.longitude.toFixed(5);
+      const mapFrame = document.createElement("iframe");
+      mapFrame.width = "300";
+      mapFrame.height = "200";
+      mapFrame.style.border = "0";
+      mapFrame.style.marginTop = "10px";
+      mapFrame.style.borderRadius = "10px";
+      mapFrame.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+      let locationName = "";
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+        const data = await res.json();
+        locationName = data.display_name || "Unknown location";
+      } catch (err) {
+        console.error(err);
+        locationName = "Location found, but couldn't get place name.";
+      }
+      addMessage(`📍 ${locationName}\n🌐 (${lat}, ${lon})`, "bot", mapFrame);
+    },
+    (error) => {
+      console.error(error);
+      addMessage("⚠ Unable to retrieve your location.", "bot");
+    }
+  );
+}
+
+async function searchPlace() {
+  const place = prompt("Enter a place or city name:");
+  if (!place) return;
+  addMessage(`🔍 Searching for "${place}"...`, "bot");
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}`);
+    const data = await res.json();
+    if (!data || data.length === 0) {
+      addMessage("⚠ Place not found.", "bot");
+      return;
+    }
+    const { lat, lon, display_name } = data[0];
+    const mapFrame = document.createElement("iframe");
+    mapFrame.width = "300";
+    mapFrame.height = "200";
+    mapFrame.style.border = "0";
+    mapFrame.style.marginTop = "10px";
+    mapFrame.style.borderRadius = "10px";
+    mapFrame.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+    addMessage(`📍 ${display_name}`, "bot", mapFrame);
+  } catch (err) {
+    console.error(err);
+    addMessage("⚠ Failed to fetch location.", "bot");
+  }
+}
+let capturedPhotos = []; 
+function openCamera() {
+  const video = document.createElement("video");
+  video.width = 300;
+  video.height = 200;
+  video.autoplay = true;
+  video.style.borderRadius = "10px";
+  video.style.marginTop = "10px";
+  video.style.border = "2px solid var(--sidebar-border)";
+
+  const captureBtn = document.createElement("button");
+  captureBtn.textContent = "📷 Capture";
+  captureBtn.style.marginTop = "10px";
+  captureBtn.style.background = "var(--btn)";
+  captureBtn.style.color = "#fff";
+  captureBtn.style.border = "none";
+  captureBtn.style.borderRadius = "8px";
+  captureBtn.style.padding = "6px 12px";
+  captureBtn.style.cursor = "pointer";
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 300;
+  canvas.height = 200;
+  canvas.style.display = "none";
+  const ctx = canvas.getContext("2d");
+
+  const container = document.createElement("div");
+  container.style.display = "flex";
+  container.style.flexDirection = "column";
+  container.style.alignItems = "center";
+  container.appendChild(video);
+  container.appendChild(captureBtn);
+  container.appendChild(canvas);
+  addMessage("🎥 Camera opened. Click capture to take a photo.", "bot", container);
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      video.srcObject = stream;
+      captureBtn.onclick = () => {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.style.display = "block";
+        stream.getTracks().forEach(track => track.stop());
+        video.remove();
+        const imgData = canvas.toDataURL("image/png");
+        capturedPhotos.push(imgData);
+        captureBtn.textContent = "✅ Captured & Saved!";
+        captureBtn.disabled = true;
+        const img = document.createElement("img");
+        img.src = imgData;
+        img.style.maxWidth = "300px";
+        img.style.borderRadius = "10px";
+        img.style.marginTop = "10px";
+        addMessage("📸 Captured Image:", "bot", img);
+      };
+    })
+    .catch(err => {
+      console.error(err);
+      addMessage("⚠ Camera access denied or unavailable.", "bot");
+    });
+}
+
+function showGallery() {
+  if (capturedPhotos.length === 0) {
+    addMessage("📷 No captured photos yet.", "bot");
+    return;
+  }
+  const gallery = document.createElement("div");
+  gallery.style.display = "flex";
+  gallery.style.flexWrap = "wrap";
+  gallery.style.gap = "10px";
+  gallery.style.marginTop = "10px";
+  capturedPhotos.forEach((data, i) => {
+    const img = document.createElement("img");
+    img.src = data;
+    img.alt = "Photo " + (i + 1);
+    img.style.width = "100px";
+    img.style.height = "80px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "8px";
+    img.style.border = "2px solid var(--sidebar-border)";
+    gallery.appendChild(img);
+  });
+  addMessage(`🖼 Captured Photos (${capturedPhotos.length})`, "bot", gallery);
+}
+</script>
+</body>
+</html>
